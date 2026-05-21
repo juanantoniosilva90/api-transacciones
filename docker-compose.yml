@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: api-transacciones-backend
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - JWT_SECRET=mySecretKeyForJWTTokenGenerationAndValidationPurposesOnly12345678901234567890
+      - ENCRYPTION_SECRET_KEY=MySecureSecretKeyFor256BitAESEncryption!@#$%^&*()
+    networks:
+      - transacciones-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/transacciones/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  frontend:
+    image: node:18-alpine
+    container_name: api-transacciones-frontend
+    working_dir: /frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/frontend
+    command: sh -c "npm install && npm run dev"
+    networks:
+      - transacciones-network
+    environment:
+      - VITE_API_URL=http://localhost:8080/api
+
+networks:
+  transacciones-network:
+    driver: bridge
